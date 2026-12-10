@@ -1,29 +1,78 @@
 .bambuddy-wrapper {
 	font-family: inherit;
+	overflow: hidden;
+	max-width: 100%;
 }
 
-.bambuddy-table {
-	border-collapse: collapse;
+/* One block per printer: name line, progress bar, print name line,
+   HMS text, preview frame. Blocks are separated by a bit of space.
+   position:relative + overflow:hidden establish a containing block so
+   nothing (image, tooltips layer, etc.) can ever paint over a neighbor. */
+.bambuddy-printer {
+	margin-bottom: 10px;
+	overflow: hidden;
+	max-width: 100%;
+	position: relative;
 }
 
-.bambuddy-table td {
-	padding: 2px 12px 2px 0;
-	vertical-align: middle;
+.bambuddy-line1 {
+	display: flex;
+	align-items: baseline;
+	gap: 8px;
 }
 
 .bambuddy-name {
 	font-weight: 500;
+	flex: 0 1 auto;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* Print file name: own line under the printer name, slightly indented. */
+.bambuddy-printname {
+	padding-left: 1.2em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* Full-module-width progress bar: dimmed track always present, fill
+   colored to match the status label via the block's state class. */
+.bambuddy-bar-track {
+	height: 3px;
+	background: rgba(255, 255, 255, 0.12);
+	margin: 3px 0;
+	overflow: hidden;
+}
+
+.bambuddy-bar-fill {
+	height: 100%;
+	width: 0;
+	background: #777;
+}
+
+.bam-printing .bambuddy-bar-fill {
+	background: #29b6f6;
+}
+
+.bam-online .bambuddy-bar-fill {
+	background: #8bc34a;
+}
+
+.bam-error .bambuddy-bar-fill {
+	background: #ef5350;
+}
+
+.bam-offline .bambuddy-bar-fill {
+	background: #777;
 }
 
 .bambuddy-status {
 	text-transform: uppercase;
 	letter-spacing: 0.5px;
 	font-size: 0.8em;
-}
-
-.bambuddy-progress {
-	text-align: right;
-	min-width: 3em;
+	margin-left: auto;
 }
 
 .bam-online .bambuddy-status {
@@ -42,16 +91,42 @@
 	color: #ef5350;
 }
 
-.bambuddy-error-row td {
-	padding-bottom: 10px;
+.bambuddy-progress {
+	text-align: right;
+	min-width: 3em;
+	font-variant-numeric: tabular-nums;
 }
 
 .bambuddy-error-text {
 	margin-bottom: 6px;
+	overflow: hidden;
+	max-width: 100%;
+}
+
+/* One truncated line per HMS error so long descriptions can never push
+   past the module width. The full text stays in the title tooltip. */
+.bambuddy-hms-item {
+	display: block;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	max-width: 100%;
+}
+
+/* Preview frame: size/opacity are driven entirely by the JS ticker in
+   MMM-Bambuddy.js (fade-out over previewFadeAfterMs, then a height
+   collapse). The node persists across DOM rebuilds, so nothing jumps. */
+.bambuddy-frame {
+	overflow: hidden;
+	margin-top: 4px;
+	max-width: 100%;
+	box-sizing: border-box;
 }
 
 .bambuddy-snapshot {
-	max-width: 220px;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
 	border-radius: 4px;
 	display: block;
 }
