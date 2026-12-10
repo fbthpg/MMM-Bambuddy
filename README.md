@@ -1,3 +1,7 @@
+# MMM-Bambuddy
+
+A minimal [MagicMirror²](https://magicmirror.builders/) module showing your 3D printer fleet from [Bambuddy](https://wiki.bambuddy.cool/).
+
 For each printer, shows:
 
 - Printer name
@@ -59,7 +63,7 @@ Add to `config/config.js`:
 
 ## Getting an API key
 
-In Bambuddy, go to **Settings → API Keys → Create API Key** and enable at minimum **Read Status** (`can_read_status`). This single permission covers both the printer list/status endpoints and minting the short-lived camera token used for error snapshots — no separate camera scope is needed.
+See [Bambuddy: API Keys & Webhooks](https://wiki.bambuddy.cool/features/api-keys/). Go to **Settings → API Keys → Create API Key** and enable at minimum **Read Status** (`can_read_status`). This single permission covers both the printer list/status endpoints and minting the short-lived camera token used for error snapshots — no separate camera scope is needed.
 
 ## Notes
 
@@ -70,3 +74,7 @@ In Bambuddy, go to **Settings → API Keys → Create API Key** and enable at mi
 - **Print name availability by Bambuddy version:** `showPrintName` resolves the current file via (in order) the full status endpoint, then the compact status route `GET /webhook/printer/{id}/status` (`current_print`), then an archive lookup by `current_archive_id`. The compact status route with `current_print` only exists on recent Bambuddy releases (**v1.3.x and later**; earlier versions, e.g. the v0.2.x line this module was originally verified against, don't expose it). On older versions the column simply stays blank rather than erroring — update Bambuddy if you want print names.
 - Status is derived from the real `GET /printers/{id}/status` response: `connected` (bool), `state` (`IDLE` / `RUNNING` / `PAUSE` / `PREPARE` / `SLICING` / `FINISH` / `FAILED` / etc.), and `hms_errors` (a list of error objects, not a single string). These are normalized into `online / printing / offline / error` in `classifyState()` inside `node_helper.js` — tweak that function if your printer reports a state string not covered here. Preview visibility for `previewMode: "printing"` uses the same job-state list (`JOB_STATES`).
 - Verified against Bambuddy **v0.2.4.9**'s OpenAPI schema; newer features (`current_print`, `hms_errors[].description`) require v1.3.x+. Endpoint paths and response shapes can change between versions; if something breaks after an update, check `http://your-server:PORT/openapi.json` for the current schema.
+
+## License
+
+MIT
